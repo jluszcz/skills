@@ -92,7 +92,8 @@ git ls-files '*README*' '*AGENTS.md' 'docs/**' '*.md'
 Check whether the diff invalidates any of:
 
 - **README.md** — installation/usage/examples, feature lists, supported options, badges, project structure.
-- **AGENTS.md** (and `CLAUDE.md`, `.cursorrules`, etc.) — build/test/lint commands, conventions, architecture notes.
+- **AGENTS.md** (and `CLAUDE.md`, `.cursorrules`, etc.) — anything they say that the diff makes false:
+  commands, conventions, architecture notes.
 - **Other equivalent docs** — `docs/`, `CONTRIBUTING.md`, `CHANGELOG.md`, API docs, config samples (`.env.example`), inline help/usage text, and version numbers in manifests.
 
 Triggers that usually require a doc update:
@@ -100,6 +101,12 @@ Triggers that usually require a doc update:
 - Added/removed/renamed a command, flag, script, env var, or public API.
 - Changed install steps, dependencies, or supported versions.
 - Changed default behavior or configuration described in docs.
+
+Instructions already in context (the user's global `CLAUDE.md`, the project's `AGENTS.md`) may say
+what belongs in these files — for example, that AGENTS.md holds only context an agent can't get by
+reading the code. Follow them: they override the triggers above. Under such guidance, fix what the
+diff makes false and add what is non-obvious, but don't list a new script, flag, or option in
+AGENTS.md just because it exists.
 
 If docs are stale, update them and stage the changes so they land in the **same commit** as the code they describe. If a doc change is genuinely out of scope, tell the user rather than silently skipping it.
 
