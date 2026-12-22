@@ -134,7 +134,7 @@ def load_letterboxd(lb_dir):
     watchlist, rewatch = [], Counter()
     with open(lb / 'ratings.csv', encoding='utf-8', newline='') as f:
         for r in csv.DictReader(f):
-            ratings.add(r['Name'], int(r['Year']), float(r['Rating']))
+            ratings.add(r['Name'], int(r['Year']) if r['Year'] else None, float(r['Rating']))
     with open(lb / 'watched.csv', encoding='utf-8', newline='') as f:
         for r in csv.DictReader(f):
             watched.add(r['Name'], int(r['Year']) if r['Year'] else None, None)
@@ -221,15 +221,18 @@ def main():
     dist = Counter(r[2] for r in ratings.records)
     by_decade = defaultdict(list)
     for _, y, rating in ratings.records:
-        by_decade[y // 10 * 10].append(rating)
+        if y is not None:
+            by_decade[y // 10 * 10].append(rating)
 
     loved = sorted([{'rating': r, 'year': y, 'title': n, 'owned': owned_flag(n, y)}
                     for n, y, r in ratings.records if r >= 4.5],
-                   key=lambda x: (-x['rating'], x['year']))
-    low = sorted([(r, y, n) for n, y, r in ratings.records if r <= 1.0])
+                   key=lambda x: (-x['rating'], x['year'] is None, x['year']))
+    low = sorted([(r, y, n) for n, y, r in ratings.records if r <= 1.0],
+                 key=lambda x: (x[0], x[1] is None, x[1], x[2]))
     if owned:
-        four_not_owned = sorted([(y, n) for n, y, r in ratings.records
-                                 if r == 4 and not owned_flag(n, y)])
+        four_not_owned = sorted(
+            [(y, n) for n, y, r in ratings.records if r == 4 and not owned_flag(n, y)],
+            key=lambda x: (x[0] is None, x[0], x[1]))
         wl_not_owned = sorted(
             [(y, n) for n, y in watchlist
              if not owned_flag(n, y) and not watched.match(n, y)],
@@ -252,7 +255,8 @@ def main():
                    'rated': len(ratings.records), 'watched': len(watched.records),
                    'watchlist': len(watchlist)},
         'rating_distribution': {str(k): v for k, v in sorted(dist.items())},
-        'rating_mean': round(sum(r[2] for r in ratings.records) / len(ratings.records), 2),
+        'rating_mean': (round(sum(r[2] for r in ratings.records) / len(ratings.records), 2)
+                        if ratings.records else None),
         'by_decade': {str(d): {'n': len(v), 'avg': round(sum(v) / len(v), 2)}
                       for d, v in sorted(by_decade.items())},
         'consistency_by_year': consistency,
