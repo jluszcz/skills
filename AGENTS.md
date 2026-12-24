@@ -26,8 +26,8 @@ Consequences:
 ### Why the bot's push doesn't get blocked by branch protection
 
 `main` is covered by a repository ruleset (id `18803372`) requiring every change to go through a PR
-with a passing `claude-review` status check — `bump-version.yml`'s direct push would normally be
-rejected under that rule, the way any other direct push is. To keep working, the workflow pushes
+with a passing `claude-review / claude-review` status check — `bump-version.yml`'s direct push would
+normally be rejected under that rule, the way any other direct push is. To keep working, the workflow pushes
 using the `BUMP_VERSION_PAT` secret (a PAT scoped to this repo, owned by `jluszcz`) instead of the
 default `GITHUB_TOKEN`, and the ruleset has a `RepositoryRole: Admin` bypass actor (mode `always`)
 that matches that PAT's identity. `Integration`-type bypass (exempting the GitHub Actions app
