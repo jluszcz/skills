@@ -145,6 +145,11 @@ gh pr create --assignee @me --head <branch> --base <base> --title "<title>" --bo
   body as one quoted string with real newlines; no heredoc or `$()`, which break the `gh pr
   create` permission match.
 
+`gh` sets the assignee after creating the PR, so without permission to assign (e.g. a PR from a
+fork) the command can fail with the PR already open. If it errors, re-run the `gh pr view` check
+above before anything else: if the PR exists, don't create it again — carry on and mention the
+failed assignment in the report.
+
 ## 6. Report
 
 Give the PR URL, the effort level used, and a one-line-per-finding summary of what the review
