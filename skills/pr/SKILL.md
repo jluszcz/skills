@@ -134,7 +134,7 @@ Otherwise create it, passing `--head` and `--base` explicitly (gh guesses from u
 which points at the base here):
 
 ```bash
-gh pr create --head <branch> --base <base> --title "<title>" --body "<body>"
+gh pr create --assignee @me --head <branch> --base <base> --title "<title>" --body "<body>"
 ```
 
 - **Title**: for a single commit, its subject line. For several, a summary in the same style as
